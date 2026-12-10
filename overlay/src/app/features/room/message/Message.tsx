@@ -883,10 +883,12 @@ export const Message = as<'div', MessageProps>(
           ? css.MessageAvatarOffline
           : undefined;
 
-    const avatarJSX = !collapse && messageLayout !== MessageLayout.Compact && (
-      <AvatarBase
-        className={messageLayout === MessageLayout.Bubble ? css.BubbleAvatarBase : undefined}
-      >
+    // Bubble layout owns its column in MessageGroup; Modern keeps it inline.
+    const avatarJSX =
+      !collapse &&
+      messageLayout !== MessageLayout.Compact &&
+      messageLayout !== MessageLayout.Bubble && (
+        <AvatarBase>
         <div className={css.MessageAvatarStack}>
           <Avatar
             className={classNames(
@@ -1285,7 +1287,7 @@ export const Message = as<'div', MessageProps>(
           </CompactLayout>
         )}
         {messageLayout === MessageLayout.Bubble && (
-          <BubbleLayout before={avatarJSX} header={headerJSX} onContextMenu={handleContextMenu}>
+          <BubbleLayout header={headerJSX} onContextMenu={handleContextMenu}>
             {msgContentJSX}
           </BubbleLayout>
         )}
