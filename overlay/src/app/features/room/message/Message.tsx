@@ -794,6 +794,7 @@ export const Message = as<'div', MessageProps>(
     const senderDisplayName =
       getMemberDisplayName(room, senderId) ?? getMxIdLocalPart(senderId) ?? senderId;
     const senderAvatarMxc = getMemberAvatarMxc(room, senderId);
+    const isSelf = mEvent.getSender() === mx.getUserId();
 
     // Get custom user color from avatar metadata (takes priority)
     const customUserColor = useOtherUserColor(senderId, room);
@@ -813,7 +814,7 @@ export const Message = as<'div', MessageProps>(
       <Box
         gap="300"
         direction={messageLayout === MessageLayout.Compact ? 'RowReverse' : 'Row'}
-        justifyContent="SpaceBetween"
+        justifyContent={isSelf && messageLayout === MessageLayout.Bubble ? 'End' : 'SpaceBetween'}
         alignItems="Center"
         grow="Yes"
         data-message-header=""
@@ -994,7 +995,16 @@ export const Message = as<'div', MessageProps>(
       <MessageBase
         className={classNames(css.MessageBase, className, {
           [css.MessageBaseBubbleCollapsed]: messageLayout === MessageLayout.Bubble && collapse,
+          [css.MessageBaseBubble]: messageLayout === MessageLayout.Bubble,
         })}
+        // Bubble layout: MessageGroup owns the row inset now, so the rows
+        // must not pad or margin on top of it (the group's own padding
+        // provides the run spacing).
+        style={
+          messageLayout === MessageLayout.Bubble
+            ? { marginTop: 0, paddingLeft: 0, paddingRight: 0 }
+            : undefined
+        }
         tabIndex={0}
         space={messageSpacing}
         collapse={collapse}
@@ -1287,7 +1297,11 @@ export const Message = as<'div', MessageProps>(
           </CompactLayout>
         )}
         {messageLayout === MessageLayout.Bubble && (
-          <BubbleLayout header={headerJSX} onContextMenu={handleContextMenu}>
+          <BubbleLayout
+            self={isSelf}
+            header={headerJSX}
+            onContextMenu={handleContextMenu}
+          >
             {msgContentJSX}
           </BubbleLayout>
         )}
