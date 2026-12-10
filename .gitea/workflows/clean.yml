@@ -3,6 +3,11 @@ name: Clean
 on:
   workflow_dispatch:
 
+# A repeat manual run supersedes the in-flight one for the same ref.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   clean:
     runs-on: ubuntu-latest
