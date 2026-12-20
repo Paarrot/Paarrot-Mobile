@@ -1,6 +1,6 @@
 {
   "name": "paarrot",
-  "version": "4.11.254",
+  "version": "4.11.255",
   "description": "Paarrot - A Matrix client based on Cinny",
   "engines": {
     "node": ">=18.0.0"
